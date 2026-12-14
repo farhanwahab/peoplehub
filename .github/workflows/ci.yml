@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: peoplehub_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGDATABASE: peoplehub_ci
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      AUTH_SECRET: ci-only-peoplehub-secret-0123456789abcdef
+      AUTH_URL: http://localhost:3001
+      AUTH_TRUST_HOST: "true"
+      RATE_LIMIT_DISABLED: "true"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply schema and migrations
+        run: |
+          psql -v ON_ERROR_STOP=1 -f schema.sql
+          psql -v ON_ERROR_STOP=1 -f database/migrations/006_membership_based_hr_leave.sql
+          psql -v ON_ERROR_STOP=1 -f database/migrations/007_audit_logs.sql
+          psql -v ON_ERROR_STOP=1 -f database/migrations/008_neutral_employee_codes.sql
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Start application
+        run: |
+          npm start -- --port 3001 > /tmp/peoplehub.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3001/ > /dev/null; then
+              echo "Application is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Application failed to start"
+          cat /tmp/peoplehub.log
+          exit 1
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+
+      - name: Show application log on failure
+        if: failure()
+        run: cat /tmp/peoplehub.log
