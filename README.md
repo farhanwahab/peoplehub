@@ -1,5 +1,15 @@
 # PeopleHub
 
+[![CI](https://github.com/farhanwahab/peoplehub/actions/workflows/ci.yml/badge.svg)](https://github.com/farhanwahab/peoplehub/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live_demo-peoplehub--alpha.vercel.app-000000?logo=vercel)](https://peoplehub-alpha.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+
+**Live demo:** <https://peoplehub-alpha.vercel.app>
+
+The public demo uses a fresh Neon database. Sign up to create your own isolated
+workspace; the registering user becomes its Owner.
+
 PeopleHub is a multi-tenant workforce management platform. Any organization can
 register a workspace, and its founder becomes the Owner. Owners, Admins, HR
 members, and employees each get a role-scoped experience, while every record is
@@ -8,6 +18,44 @@ isolated by organization.
 The project also preserves the original single-tenant **Enspirit HRMS** data and
 workflows. Legacy HR and employee accounts continue to work through membership
 mappings while new accounts use the global identity model.
+
+## Highlights
+
+- **Organization-scoped RBAC** across Owner, Admin, HR, and Employee roles, with
+  database foreign keys and request-level checks enforcing tenant isolation.
+- **Multi-workspace identities:** one person can hold different roles in
+  different organizations and switch workspaces without leaking data.
+- **Complete HR lifecycle:** departments, designations, HR accounts and
+  permissions, employee onboarding, forced password changes, leave routing,
+  document management, and Admin deactivation.
+- **Security hardening:** bcrypt password hashing, JWT sessions, login and
+  signup rate limiting, strict security headers/CSP, and an append-only audit
+  trail.
+- **Tested end to end:** CI starts PostgreSQL, applies the schema and
+  migrations, builds the app, and runs a 31-check HTTP regression suite.
+
+## Screenshots
+
+| Owner workspace | Employee directory |
+| --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Employees](docs/screenshots/employees.png) |
+
+| Leave review | Employee portal |
+| --- | --- |
+| ![Leave requests](docs/screenshots/leave-requests.png) | ![Employee portal](docs/screenshots/employee-portal.png) |
+
+<details>
+<summary>More screenshots</summary>
+
+| Landing page | Sign in |
+| --- | --- |
+| ![Landing page](docs/screenshots/landing.png) | ![Sign in](docs/screenshots/signin.png) |
+
+| Organization settings | Employee leave |
+| --- | --- |
+| ![Organization settings](docs/screenshots/organization-settings.png) | ![Employee leave](docs/screenshots/employee-leave.png) |
+
+</details>
 
 ## Roles
 
